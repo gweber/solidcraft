@@ -1923,7 +1923,10 @@ fn point_classify_with_topology(
                 type_inner = PointContainment::Outside;
                 continue;
             }
-            if !is_outer && near.is_none() && exclusion.is_some_and(|x| x.excludes(k, b, l)) {
+            // (a long loop with a kept index is not listed again: the few edge uses near the
+            // point are walked as fast)
+            let is_short = near.as_ref().is_none_or(|(eus, _)| eus.len() < 32);
+            if !is_outer && is_short && exclusion.is_some_and(|x| x.excludes(k, b, l)) {
                 continue; // neither in nor on this InnerLoop
             }
             let near = near.as_ref().map(|(eus, near)| NearWalk::new(eus, near));
